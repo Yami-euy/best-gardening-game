@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kebun Senja — Berkebun di Ujung Hari</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #2b1d12;
+    color: #fff8e7;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; gap: 18px;
+    padding: 8px 16px;
+    background: linear-gradient(90deg, #7b2d26, #b3541e);
+    border-bottom: 3px solid #ffd60a;
+  }
+  header h1 { font-size: 26px; letter-spacing: 1px; white-space: nowrap; }
+  header h1 small { font-size: 13px; font-weight: 400; opacity: 0.85; }
+  .hud { display: flex; gap: 10px; margin-left: auto; align-items: center; flex-wrap: wrap; }
+  .pill {
+    background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 999px; padding: 5px 12px; font-size: 15px; font-weight: 600;
+  }
+  .goal-wrap { display: flex; align-items: center; gap: 8px; }
+  .goal-bar { width: 130px; height: 12px; background: rgba(0,0,0,0.4); border-radius: 999px; overflow: hidden; }
+  #goal-fill { height: 100%; background: #ffd60a; width: 0%; transition: width 0.4s; }
+  #goal-text { font-size: 13px; font-weight: 700; }
+  #toolbar {
+    display: flex; gap: 10px; align-items: center;
+    padding: 8px 16px; background: #3d2b1f; border-bottom: 2px solid #5b4a3a;
+    flex-wrap: wrap;
+  }
+  #tools { display: flex; gap: 8px; }
+  .tool {
+    display: flex; align-items: center; gap: 6px;
+    background: #5b4a3a; color: #fff8e7; border: 2px solid transparent;
+    border-radius: 10px; padding: 7px 12px; font-size: 15px; font-weight: 700;
+    cursor: pointer;
+  }
+  .tool:hover { background: #6b5844; }
+  .tool.active { border-color: #ffd60a; background: #7b5e3a; }
+  .tool kbd {
+    background: rgba(0,0,0,0.35); border-radius: 5px; padding: 1px 6px;
+    font-size: 12px; font-family: inherit;
+  }
+  #shop { display: flex; gap: 8px; margin-left: 8px; flex-wrap: wrap; }
+  .seed {
+    display: flex; flex-direction: column; align-items: flex-start;
+    background: #4a6b3a; color: #fff; border: 2px solid transparent;
+    border-radius: 10px; padding: 5px 10px; font-size: 13px; cursor: pointer;
+    min-width: 92px;
+  }
+  .seed:hover { background: #557a44; }
+  .seed.selected { border-color: #ffd60a; background: #5f8049; }
+  .seed-price { font-weight: 700; color: #ffd60a; }
+  .seed-owned { opacity: 0.85; font-size: 12px; }
+  .spacer { flex: 1; }
+  .big-btn {
+    background: #e76f51; color: #fff; border: none; border-radius: 10px;
+    padding: 10px 16px; font-size: 15px; font-weight: 800; cursor: pointer;
+  }
+  .big-btn:hover:not(:disabled) { background: #f4845f; }
+  .big-btn:disabled { opacity: 0.45; cursor: default; }
+  #btn-sell { background: #2a9d8f; }
+  #btn-sell:hover:not(:disabled) { background: #34b3a3; }
+  main { flex: 1; display: flex; min-height: 0; }
+  #stage { flex: 1; position: relative; min-width: 0; }
+  #garden { width: 100%; height: 100%; display: block; cursor: none; }
+  #hint {
+    position: absolute; left: 10px; top: 8px;
+    background: rgba(0,0,0,0.55); border-radius: 8px; padding: 5px 10px;
+    font-size: 12px; color: #ffe8c2; pointer-events: none;
+  }
+  #banner {
+    position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+    background: #fff8e7; color: #3d2b1f; border-radius: 12px; padding: 10px 18px;
+    font-size: 16px; box-shadow: 0 4px 18px rgba(0,0,0,0.5); z-index: 5;
+  }
+  #banner button {
+    margin-left: 10px; background: #e76f51; color: #fff; border: none;
+    border-radius: 8px; padding: 6px 12px; font-weight: 700; cursor: pointer;
+  }
+  aside {
+    width: 272px; background: #241a12; border-left: 2px solid #5b4a3a;
+    padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+  }
+  aside h2 { font-size: 16px; margin-bottom: 8px; color: #ffd60a; }
+  #calendar {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+  }
+  .cal-day {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    border-radius: 6px; font-size: 13px; font-weight: 700; color: #2b1d12;
+  }
+  .season-kemarau { background: #ffd166; }
+  .season-pancaroba { background: #ffb26b; }
+  .season-hujan { background: #9db1d6; }
+  .cal-day.past { opacity: 0.45; }
+  .cal-day.today { outline: 3px solid #fff; outline-offset: -1px; box-shadow: 0 0 0 3px #ffd60a; }
+  #cal-note { font-size: 12px; opacity: 0.85; margin-top: 6px; line-height: 1.4; }
+  .inv-row {
+    display: flex; justify-content: space-between; gap: 6px;
+    font-size: 14px; padding: 5px 2px; border-bottom: 1px dashed rgba(255,255,255,0.2);
+  }
+  #sell-value { font-size: 13px; opacity: 0.9; margin-top: 6px; }
+  #log { font-size: 13px; line-height: 1.5; opacity: 0.92; }
+  #log div { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌇 KEBUN SENJA <small>— berkebun di ujung hari</small></h1>
+  <div class="hud">
+    <span class="pill" id="hud-day">Hari 1 / 28</span>
+    <span class="pill" id="hud-season">☀️ Kemarau</span>
+    <span class="pill" id="hud-coins">🪙 60</span>
+    <span class="goal-wrap">
+      <span id="hud-goal">Target 500 koin</span>
+      <span class="goal-bar"><span id="goal-fill"></span></span>
+      <span id="goal-text">60 / 500 koin</span>
+    </span>
+  </div>
+</header>
+
+<div id="toolbar">
+  <div id="tools"></div>
+  <div id="shop"></div>
+  <div class="spacer"></div>
+  <button class="big-btn" id="btn-sell">💰 Jual panen</button>
+  <button class="big-btn" id="btn-next-day">🌙 Akhiri hari (N)</button>
+</div>
+
+<main>
+  <div id="stage">
+    <canvas id="garden"></canvas>
+    <div id="hint">Klik petak untuk memakai alat • 1–5 ganti alat • N akhiri hari • J jual panen</div>
+    <div id="banner" hidden></div>
+  </div>
+  <aside>
+    <section>
+      <h2>📅 Kalender Musim</h2>
+      <div id="calendar"></div>
+      <div id="cal-note"></div>
+    </section>
+    <section>
+      <h2>🎒 Inventaris</h2>
+      <div id="inventory"></div>
+      <div id="sell-value"></div>
+    </section>
+    <section>
+      <h2>📜 Kabar Kebun</h2>
+      <div id="log"></div>
+    </section>
+  </aside>
+</main>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
