@@ -3,7 +3,7 @@
 // dossier ke vendor/makefun-game.ts. Kalau dossier menolak, laporkan
 // ringkas kenapa dan keluar dengan kode 1.
 
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -42,8 +42,16 @@ function main() {
     process.exit(1);
   }
 
-  rmSync(outDir, { recursive: true, force: true });
-  mkdirSync(outDir, { recursive: true });
+  // /output di grader adalah mount point milik root: jangan pernah
+  // rmSync/mkdir/chmod dir itu sendiri (EACCES, exit 1). /output mulai
+  // kosong, jadi bersihkan hanya isinya; buat dirnya hanya kalau belum ada.
+  if (existsSync(outDir)) {
+    for (const entry of readdirSync(outDir)) {
+      rmSync(join(outDir, entry), { recursive: true, force: true });
+    }
+  } else {
+    mkdirSync(outDir, { recursive: true });
+  }
   cpSync(join(repoRoot, 'game'), join(outDir, 'game'), { recursive: true });
   cpSync(join(repoRoot, 'screenshots'), join(outDir, 'screenshots'), { recursive: true });
 
@@ -64,6 +72,20 @@ function main() {
     join(outDir, 'dossier.meta.json'),
     `${JSON.stringify({ sha256: sha, files: 1 + shots.length, screenshots: shots }, null, 2)}\n`,
   );
+  // cpSync mempertahankan mode sumber (0444/0555 di repo read-only);
+  // grader minta file 0644, dir 0755 — normalkan semua isi outDir.
+  // (Hanya isi di dalamnya, bukan outDir itu sendiri.)
+  (function normalize(dir) {
+    for (const entry of readdirSync(dir)) {
+      const path = join(dir, entry);
+      if (statSync(path).isDirectory()) {
+        chmodSync(path, 0o755);
+        normalize(path);
+      } else {
+        chmodSync(path, 0o644);
+      }
+    }
+  })(outDir);
   console.log(`OK — dossier ${sha.slice(0, 12)}… (${bytes.length} byte, ${shots.length} screenshot)`);
 }
 
