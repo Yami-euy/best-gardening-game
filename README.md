@@ -1,7 +1,7 @@
 # 🌇 Kebun Senja — Make the best gardening game
 
 [![Make.fun bounty](https://make.fun/badge/best-gardening-game-20261201-2200.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200?utm_source=github&utm_medium=readme&utm_campaign=best-gardening-game-20261201-2200)
-[![Rank](https://make.fun/badge/best-gardening-game-20261201-2200/Yami-euy/best-gardening-game/rank.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200?utm_source=github&utm_medium=readme&utm_campaign=best-gardening-game-20261201-2200)
+[![Rank](https://make.fun/badge/best-gardening-game-20261201-2200/Yami-euy/best-gardening-game/rank.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-gardening-game-20261201-2200)
 [![Reward](https://make.fun/badge/best-gardening-game-20261201-2200/Yami-euy/best-gardening-game/reward.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200?utm_source=github&utm_medium=readme&utm_campaign=best-gardening-game-20261201-2200)
 
 **Kebun Senja** adalah game berkebun Indonesia yang berjalan offline di browser
